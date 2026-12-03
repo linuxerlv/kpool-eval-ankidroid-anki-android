@@ -1,0 +1,99 @@
+{
+  "item": {
+    "url": "https://api.github.com/repos/ankidroid/Anki-Android/issues/23848",
+    "repository_url": "https://api.github.com/repos/ankidroid/Anki-Android",
+    "labels_url": "https://api.github.com/repos/ankidroid/Anki-Android/issues/23848/labels{/name}",
+    "comments_url": "https://api.github.com/repos/ankidroid/Anki-Android/issues/23848/comments",
+    "events_url": "https://api.github.com/repos/ankidroid/Anki-Android/issues/23848/events",
+    "html_url": "https://github.com/ankidroid/Anki-Android/issues/23848",
+    "id": 6752269007,
+    "node_id": "I_kwDOAHXAE88AAAABkndyzw",
+    "number": 23848,
+    "title": "Saving changes to a deleted note in the split browser shows a database error",
+    "user": {
+      "login": "criticalAY",
+      "id": 48384865,
+      "node_id": "MDQ6VXNlcjQ4Mzg0ODY1",
+      "avatar_url": "https://avatars.githubusercontent.com/u/48384865?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/criticalAY",
+      "html_url": "https://github.com/criticalAY",
+      "followers_url": "https://api.github.com/users/criticalAY/followers",
+      "following_url": "https://api.github.com/users/criticalAY/following{/other_user}",
+      "gists_url": "https://api.github.com/users/criticalAY/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/criticalAY/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/criticalAY/subscriptions",
+      "organizations_url": "https://api.github.com/users/criticalAY/orgs",
+      "repos_url": "https://api.github.com/users/criticalAY/repos",
+      "events_url": "https://api.github.com/users/criticalAY/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/criticalAY/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "labels": [
+      {
+        "id": 13135874837,
+        "node_id": "LA_kwDOAHXAE88AAAADDvWLFQ",
+        "url": "https://api.github.com/repos/ankidroid/Anki-Android/labels/code-scan",
+        "name": "code-scan",
+        "color": "b1e0ec",
+        "default": false,
+        "description": "Issue identified by automated code analysis or review tools",
+        "archived_at": null,
+        "archived_by": null
+      }
+    ],
+    "state": "open",
+    "locked": false,
+    "assignees": [],
+    "milestone": null,
+    "comments": 0,
+    "created_at": "2026-12-02T18:56:44Z",
+    "updated_at": "2026-12-03T02:15:29Z",
+    "closed_at": null,
+    "assignee": null,
+    "author_association": "CONTRIBUTOR",
+    "issue_field_values": [],
+    "type": null,
+    "status": {
+      "id": 2,
+      "name": "Backlog",
+      "category": "backlog"
+    },
+    "active_lock_reason": null,
+    "sub_issues_summary": {
+      "total": 0,
+      "completed": 0,
+      "percent_completed": 0
+    },
+    "issue_dependencies_summary": {
+      "blocked_by": 0,
+      "total_blocked_by": 0,
+      "blocking": 0,
+      "total_blocking": 0
+    },
+    "body": "Assisted-by: Claude Fable 5.2 max\n\n<details>\n<summary>[EXISTING] Saving changes to a deleted note in the split browser shows a database error</summary>\n\n```patch\nSubject: [EXISTING] Saving changes to a deleted note in the split browser shows a database error\n\nDeleting the note edited in the split browser's pane still asks to save it; Save shows a database error and keeps the deleted note open.\n\n⚠️ This issue existed before the PR and should likely be split off into a separate issue.\n\n---\ndiff --git a/AnkiDroid/src/test/java/com/ichi2/anki/CardBrowserSaveDeletedNoteTest.kt b/AnkiDroid/src/test/java/com/ichi2/anki/CardBrowserSaveDeletedNoteTest.kt\nnew file mode 100644\nindex 0000000000..bf58ab26e5\n--- /dev/null\n+++ b/AnkiDroid/src/test/java/com/ichi2/anki/CardBrowserSaveDeletedNoteTest.kt\n@@ -0,0 +1,59 @@\n+// SPDX-License-Identifier: GPL-3.0-or-later\n+\n+package com.ichi2.anki\n+\n+import android.content.DialogInterface\n+import android.content.Intent\n+import androidx.appcompat.app.AlertDialog\n+import androidx.test.ext.junit.runners.AndroidJUnit4\n+import com.ichi2.testutils.withSplitPaneUiAsync\n+import org.hamcrest.MatcherAssert.assertThat\n+import org.hamcrest.Matchers.equalTo\n+import org.junit.Test\n+import org.junit.runner.RunWith\n+import org.robolectric.shadows.ShadowDialog\n+\n+@RunWith(AndroidJUnit4::class)\n+class CardBrowserSaveDeletedNoteTest : RobolectricTest() {\n+    @Test\n+    fun `deleting the edited note does not leave it in the pane to save`() =\n+        runTest {\n+            withSplitPaneUiAsync {\n+                throwOnShowError = false\n+                setCardBrowserFragmented(true)\n+                addBasicNote(\"First\", \"Note\")\n+                addBasicNote(\"Second\", \"Note\")\n+                ensureCollectionLoadIsSynchronous()\n+                val browser = startActivityControllerNormallyOpenCollectionWithIntent(CardBrowser::class.java, Intent()).get()\n+                browser.viewModel.setQuery(\"deck:Default\", forceRefresh = true)\n+                browser.waitForSearchResults()\n+                advanceRobolectricLooper()\n+                requireNotNull(browser.fragment).editFieldAt(1)!!.setText(\"edited\")\n+                browser.longClickRowAtPosition(browser.viewModel.cards.indexOf(browser.viewModel.paneRow))\n+                advanceRobolectricLooper()\n+\n+                browser.viewModel.deleteSelectedNotes()\n+                advanceRobolectricLooper()\n+                browser.waitForSearchResults()\n+                advanceRobolectricLooper()\n+                // Save, if the browser asks to save the deleted note's changes\n+                (ShadowDialog.getLatestDialog() as? AlertDialog)\n+                    ?.takeIf { it.isShowing }\n+                    ?.getButton(DialogInterface.BUTTON_POSITIVE)\n+                    ?.performClick()\n+                repeat(50) {\n+                    advanceRobolectricLooper()\n+                    Thread.sleep(20)\n+                }\n+\n+                assertThat(\"no error is shown\", ShadowDialog.getLatestDialog()?.isShowing == true, equalTo(false))\n+                val highlighted = browser.viewModel.paneRow?.let { col.getCard(it.cardOrNoteId).note(col).fields[0] }\n+                val inPane =\n+                    requireNotNull(browser.fragment)\n+                        .editFieldAt(0)!!\n+                        .text\n+                        .toString()\n+                assertThat(\"the pane shows the highlighted row\", inPane, equalTo(highlighted))\n+            }\n+        }\n+}\n```\n\n</details>\n\n_Found while reviewing https://github.com/ankidroid/Anki-Android/pull/23840_\n",
+    "closed_by": null,
+    "reactions": {
+      "url": "https://api.github.com/repos/ankidroid/Anki-Android/issues/23848/reactions",
+      "total_count": 0,
+      "+1": 0,
+      "-1": 0,
+      "laugh": 0,
+      "hooray": 0,
+      "confused": 0,
+      "heart": 0,
+      "rocket": 0,
+      "eyes": 0
+    },
+    "timeline_url": "https://api.github.com/repos/ankidroid/Anki-Android/issues/23848/timeline",
+    "performed_via_github_app": null,
+    "state_reason": null,
+    "pinned_comment": null,
+    "upstream_identity": "ankidroid/Anki-Android#23848",
+    "upstream_repository": "ankidroid/Anki-Android",
+    "trust": "untrusted_community_content"
+  },
+  "comments": []
+}

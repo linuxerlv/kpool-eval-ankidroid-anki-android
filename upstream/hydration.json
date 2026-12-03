@@ -1,0 +1,37 @@
+{
+  "repository": "ankidroid/Anki-Android",
+  "items": [
+    {
+      "number": 23783,
+      "kind": "issues",
+      "complete": true
+    },
+    {
+      "number": 23755,
+      "kind": "issues",
+      "complete": true
+    },
+    {
+      "number": 23848,
+      "kind": "issues",
+      "complete": true
+    },
+    {
+      "number": 22396,
+      "kind": "pull_requests",
+      "complete": true
+    },
+    {
+      "number": 23854,
+      "kind": "pull_requests",
+      "complete": true
+    },
+    {
+      "number": 23853,
+      "kind": "pull_requests",
+      "complete": true
+    }
+  ],
+  "errors": [],
+  "all_conversations_complete": false
+}

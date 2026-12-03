@@ -1,0 +1,30 @@
+{
+  "upstream_repository": "ankidroid/Anki-Android",
+  "fork_repository": "linuxerlv/kpool-eval-ankidroid-anki-android",
+  "started_at": "2026-12-03T13:06:55.937366+00:00",
+  "cutoff": "2026-11-03T13:06:55.937366+00:00",
+  "consistency": "paginated_live_with_overlap",
+  "complete": true,
+  "streams": {
+    "open_activity": {
+      "complete": true,
+      "count": 741
+    },
+    "recent_closed_activity": {
+      "complete": true,
+      "count": 508
+    },
+    "recent_commits": {
+      "complete": true,
+      "count": 561
+    }
+  },
+  "errors": [],
+  "last_successful_cursor": null,
+  "default_branch": "main",
+  "upstream_head": "295eb5733e3ff108f545c1952edf25e83e0a6456",
+  "issues": 785,
+  "pull_requests": 464,
+  "cursor": "2026-12-03T13:06:55.937366+00:00",
+  "finished_at": "2026-12-03T13:07:54.066002+00:00"
+}
